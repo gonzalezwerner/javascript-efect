@@ -88,45 +88,60 @@
   rgbShift.uniforms['amount'].value = 0.003;
   composer.addPass(rgbShift);
 
-  // Crear geometría de corazón
-  function createHeartGeometry(size = 1, segments = 64) {
+  // Crear geometría de letra A
+  function createLetterAGeometry(size = 5, particleDensity = 100) {
     const positions = [];
+    const thickness = 0.4;
 
-    // Generar partículas en la superficie del corazón
-    for (let i = 0; i < segments; i++) {
-      for (let j = 0; j < segments; j++) {
-        const u = (i / segments) * Math.PI * 2;
-        const v = (j / segments) * Math.PI;
+    // Línea izquierda de la A (diagonal)
+    for (let i = 0; i < particleDensity; i++) {
+      const t = i / particleDensity;
+      const y = -size + t * size * 2; // De abajo hacia arriba
+      const x = -size * 0.6 + t * size * 0.6; // Diagonal hacia el centro
 
-        // Ecuación paramétrica de un corazón 3D
-        const x = size * (16 * Math.pow(Math.sin(u), 3));
-        const y = size * (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u));
-        const z = size * (Math.sin(v) * 8 * Math.sin(u));
-
-        positions.push(x * 0.3, y * 0.3 - 2, z * 0.3);
+      // Añadir grosor
+      for (let j = 0; j < 10; j++) {
+        const offsetX = (Math.random() - 0.5) * thickness;
+        const offsetZ = (Math.random() - 0.5) * thickness;
+        positions.push(x + offsetX, y, offsetZ);
       }
     }
 
-    // Agregar más partículas en el interior para dar volumen
-    const extraParticles = 3000;
-    for (let i = 0; i < extraParticles; i++) {
-      const u = Math.random() * Math.PI * 2;
-      const v = Math.random() * Math.PI;
-      const r = Math.random();
+    // Línea derecha de la A (diagonal)
+    for (let i = 0; i < particleDensity; i++) {
+      const t = i / particleDensity;
+      const y = -size + t * size * 2; // De abajo hacia arriba
+      const x = size * 0.6 - t * size * 0.6; // Diagonal hacia el centro
 
-      const x = size * (16 * Math.pow(Math.sin(u), 3)) * r;
-      const y = size * (13 * Math.cos(u) - 5 * Math.cos(2 * u) - 2 * Math.cos(3 * u) - Math.cos(4 * u)) * r;
-      const z = size * (Math.sin(v) * 8 * Math.sin(u)) * r;
+      // Añadir grosor
+      for (let j = 0; j < 10; j++) {
+        const offsetX = (Math.random() - 0.5) * thickness;
+        const offsetZ = (Math.random() - 0.5) * thickness;
+        positions.push(x + offsetX, y, offsetZ);
+      }
+    }
 
-      positions.push(x * 0.3, y * 0.3 - 2, z * 0.3);
+    // Barra horizontal en el medio de la A
+    const barY = -size * 0.2; // Posición vertical de la barra
+    for (let i = 0; i < particleDensity; i++) {
+      const t = i / particleDensity;
+      const x = -size * 0.35 + t * size * 0.7; // De izquierda a derecha
+
+      // Añadir grosor
+      for (let j = 0; j < 8; j++) {
+        const offsetX = (Math.random() - 0.5) * thickness * 0.5;
+        const offsetY = (Math.random() - 0.5) * thickness * 0.5;
+        const offsetZ = (Math.random() - 0.5) * thickness;
+        positions.push(x + offsetX, barY + offsetY, offsetZ);
+      }
     }
 
     return new Float32Array(positions);
   }
 
-  const positions = createHeartGeometry(1, 64);
+  const positions = createLetterAGeometry(3, 100);
   const count = positions.length / 3;
-  console.log(`Created heart with ${count} particles.`);
+  console.log(`Created letter A with ${count} particles.`);
   
   const geom = new THREE.BufferGeometry();
   geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
